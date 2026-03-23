@@ -1,0 +1,68 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Stores user preferences and metadata.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "email": { "type": "string", "description": "User email" },
+        "preferredTopics": { "type": "array", "items": { "type": "string" }, "description": "Topics the user is interested in" },
+        "lastRecommendationDate": { "type": "string", "format": "date-time", "description": "Last time a recommendation was generated" },
+        "currentStreak": { "type": "integer", "description": "Current daily reading streak" },
+        "longestStreak": { "type": "integer", "description": "Longest daily reading streak" },
+        "lastReadDate": { "type": "string", "format": "date-time", "description": "Last time the user read an article" }
+      },
+      "required": ["uid", "email"]
+    },
+    "Recommendation": {
+      "title": "Article Recommendation",
+      "description": "A daily Substack article recommendation for a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID of the user" },
+        "title": { "type": "string", "description": "Article title" },
+        "url": { "type": "string", "description": "Substack URL" },
+        "summary": { "type": "string", "description": "AI-generated summary" },
+        "publication": { "type": "string", "description": "Publication name" },
+        "author": { "type": "string", "description": "Author name" },
+        "publishedDate": { "type": "string", "description": "Original publication date" },
+        "date": { "type": "string", "format": "date-time", "description": "Recommendation date" },
+        "liked": { "type": "boolean", "description": "Whether the user liked this recommendation" },
+        "topic": { "type": "string", "description": "The topic this recommendation was generated for" }
+      },
+      "required": ["userId", "title", "url", "date"]
+    },
+    "ReadingListItem": {
+      "title": "Reading List Item",
+      "description": "An article saved to the user's reading list.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID of the user" },
+        "title": { "type": "string", "description": "Article title" },
+        "url": { "type": "string", "description": "Substack URL" },
+        "summary": { "type": "string", "description": "AI-generated summary" },
+        "publication": { "type": "string", "description": "Publication name" },
+        "author": { "type": "string", "description": "Author name" },
+        "publishedDate": { "type": "string", "description": "Original publication date" },
+        "addedAt": { "type": "string", "format": "date-time", "description": "When it was added to the list" },
+        "topic": { "type": "string", "description": "The topic of the article" }
+      },
+      "required": ["userId", "title", "url", "addedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile document"
+    },
+    "/recommendations/{recommendationId}": {
+      "schema": "Recommendation",
+      "description": "Daily recommendations for users"
+    },
+    "/readingList/{itemId}": {
+      "schema": "ReadingListItem",
+      "description": "Articles saved by users to their reading list"
+    }
+  }
+}

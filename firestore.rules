@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email']) &&
+             data.uid is string &&
+             data.email is string &&
+             (!('preferredTopics' in data) || data.preferredTopics is list) &&
+             (!('currentStreak' in data) || data.currentStreak is int) &&
+             (!('longestStreak' in data) || data.longestStreak is int) &&
+             (!('lastReadDate' in data) || data.lastReadDate is string);
+    }
+
+    function isValidRecommendation(data) {
+      return data.keys().hasAll(['userId', 'title', 'url', 'date']) &&
+             data.userId is string &&
+             data.title is string &&
+             data.url is string &&
+             data.date is string &&
+             (!('topic' in data) || data.topic is string) &&
+             (!('author' in data) || data.author is string) &&
+             (!('publishedDate' in data) || data.publishedDate is string);
+    }
+
+    function isValidReadingListItem(data) {
+      return data.keys().hasAll(['userId', 'title', 'url', 'addedAt']) &&
+             data.userId is string &&
+             data.title is string &&
+             data.url is string &&
+             data.addedAt is string &&
+             (!('topic' in data) || data.topic is string) &&
+             (!('author' in data) || data.author is string) &&
+             (!('publication' in data) || data.publication is string) &&
+             (!('summary' in data) || data.summary is string) &&
+             (!('publishedDate' in data) || data.publishedDate is string);
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if isOwner(userId) && isValidUser(request.resource.data);
+    }
+
+    match /recommendations/{recommendationId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid && isValidRecommendation(request.resource.data);
+      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid && isValidRecommendation(request.resource.data);
+    }
+
+    match /readingList/{itemId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid && isValidReadingListItem(request.resource.data);
+      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid && isValidReadingListItem(request.resource.data);
+      allow delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+  }
+}
